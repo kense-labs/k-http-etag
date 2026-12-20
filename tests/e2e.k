@@ -9,5 +9,7 @@ fn main() {
     assert(http_etag::precondition(tag, "\"old\"", tag, true) == 412 && http_etag::precondition("", "", "*", false) == 200);
     assert(!http_etag::allow_range(tag, str("W/", tag)) && !http_etag::allow_range(tag, "*") && http_etag::allow_range(tag, tag));
     assert(!http_etag::allow_range(tag, str(tag, ",", tag)));
+    var long_body = str(""); for i in 120 { long_body.push(97); }
+    assert(http_etag::strong_tag(long_body).len == 66);
     print("E2E OK");
 }
