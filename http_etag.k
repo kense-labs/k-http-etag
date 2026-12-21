@@ -1,10 +1,10 @@
 namespace http_etag;
 import std;
 import .internal.etag_hash;
-fn etag_diagnostic(rc: i64) -> const u8[:] {
+inline fn etag_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; } if rc == 1 { return "invalid current validator"; } return "invalid condition";
 }
-fn strong_tag(bytes: const u8[:]) -> u8[>..] {
+inline fn strong_tag(bytes: const u8[:]) -> u8[>..] {
     let digest = etag_hash::sha256_hex(bytes); return str("\"", digest, "\"");
 }
 fn ows(s: const u8[:], i: i64&) { while i < s.len && (s[i] == 32 || s[i] == 9) { i += 1; } }
@@ -34,13 +34,13 @@ fn matches_etag(current: const u8[:], condition: const u8[:], strong: bool, out:
     }
     out = hit; return 0;
 }
-fn precondition(current: const u8[:], if_match: const u8[:], if_none: const u8[:], read: bool) -> i64 {
+inline fn precondition(current: const u8[:], if_match: const u8[:], if_none: const u8[:], read: bool) -> i64 {
     var hit = false;
     if if_match.len > 0 { if matches_etag(current, if_match, true, hit) != 0 { return 400; } if !hit { return 412; } }
     if if_none.len > 0 { if matches_etag(current, if_none, false, hit) != 0 { return 400; } if hit { return if read { 304 } else { 412 }; } }
     return 200;
 }
-fn allow_range(current: const u8[:], validator: const u8[:]) -> bool {
+inline fn allow_range(current: const u8[:], validator: const u8[:]) -> bool {
     if validator.len == 0 { return true; }
     var i = 0; var start = 0; var weak = false; ows(validator, i);
     if !scan(validator, i, start, weak) || weak { return false; } ows(validator, i); if i != validator.len { return false; }
